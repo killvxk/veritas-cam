@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Veritas Cam · 多模态视频生理与认知负荷研判台</title>
+  <link rel="stylesheet" href="/static/styles.css"/>
+</head>
+<body>
+  <!-- Top Command Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="btnToggleRail" class="btn-icon" type="button" title="展开或收起会话边栏" aria-label="切换会话边栏">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+          <rect x="2.5" y="3.5" width="15" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M7.5 3.5v13" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </button>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="18" height="18" fill="none">
+            <path d="M3 15h4.2l2.4-7.5 3.6 13 3.2-9.2 2.4 3.7H25" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Veritas Cam</h1>
+        </div>
+      </div>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <span id="sessionBreadcrumb" class="session-crumb">新建采集与导入工作区</span>
+    </div>
+
+    <div class="topbar-right">
+      <span id="healthBadge" class="status-pill status-loading">
+        <i class="status-dot"></i><span>连接检测中</span>
+      </span>
+      <button id="btnTopExport" class="btn btn-sm btn-secondary hidden" type="button">导出离线报告</button>
+      <button id="btnGuide" class="btn btn-sm btn-ghost" type="button">科学原理与指标</button>
+    </div>
+  </header>
+
+  <!-- Studio App Shell -->
+  <div id="appShell" class="app-shell">
+    <!-- Left Persistent Session Rail -->
+    <aside id="sessionRail" class="session-rail" aria-label="会话与历史记录">
+      <div class="rail-actions">
+        <button id="btnNewSession" class="btn btn-primary btn-block" type="button">+ 新建采集分析</button>
+        <button id="btnDemo" class="btn btn-secondary btn-block" type="button">一键演示样本</button>
+      </div>
+
+      <div class="rail-section-head">
+        <span>历史分析会话</span>
+        <span id="historyCount" class="badge-count num">0</span>
+      </div>
+
+      <div id="historyList" class="rail-history-list"></div>
+
+      <div class="rail-footer">
+        <div class="engine-status-card">
+          <div class="engine-status-head">
+            <span class="engine-dot"></span>
+            <span>本地五模态推理引擎</span>
+          </div>
+          <div class="muted xs">MediaPipe · POS rPPG · YIN · Whisper CPU</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Job Progress & Global Errors -->
+      <div id="progressBanner" class="progress-banner hidden">
+        <div class="progress-meta">
+          <strong id="progressStage">正在初始化分析任务…</strong>
+          <span id="progressPct" class="mono num">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+      <div id="globalError" class="alert alert-error hidden"></div>
+
+      <!-- View A: Capture & Ingest Studio -->
+      <section id="captureView" class="capture-view">
+        <div class="capture-grid">
+          <!-- Left: Media Stage -->
+          <div class="studio-card media-stage-col">
+            <div class="card-head-row">
+              <div>
+                <h2>采集与媒体导入</h2>
+                <p class="muted xs">全部音视频解封装与五模态特征提取均在本机离线运行</p>
+              </div>
+              <div class="seg-tabs" role="tablist">
+                <button class="tab-btn active" data-tab="upload" role="tab" aria-selected="true" type="button">录像文件</button>
+                <button class="tab-btn" data-tab="camera" role="tab" aria-selected="false" type="button">现场录制</button>
+              </div>
+            </div>
+
+            <!-- Upload Pane -->
+            <div id="tabUpload" class="tab-pane active">
+              <label id="dropTarget" class="drop-zone drop-zone-hero" for="inputVideo">
+                <input id="inputVideo" name="video" type="file" accept="video/*,.mp4,.mov,.mkv,.webm"/>
+                <div class="drop-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+                    <path d="M12 16V5m0 0l-4 4m4-4l4 4M4 16.5v1.2A2.3 2.3 0 006.3 20h11.4a2.3 2.3 0 002.3-2.3v-1.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="drop-badge">主测视频样本</div>
+                <div class="drop-title">拖拽或点击选择待测视频录像</div>
+                <div id="videoFileInfo" class="drop-sub">支持 MP4 / MOV / MKV / WebM，竖屏手机录像自动摆正，上限 300 MB</div>
+              </label>
+
+              <label id="dropBaselineTarget" class="drop-zone drop-zone-compact" for="inputBaselineVideo">
+                <input id="inputBaselineVideo" name="baseline_video" type="file" accept="video/*,.mp4,.mov,.mkv,.webm"/>
+                <div class="drop-compact-left">
+                  <span class="drop-badge drop-badge-muted">可选对照</span>
+                  <div>
+                    <div class="drop-title-sm">独立平静基线视频</div>
+                    <div id="baselineFileInfo" class="drop-sub">若提供同一受试者平静状态录像，将优先以此建立个体基线</div>
+                  </div>
+                </div>
+                <span class="btn btn-xs btn-secondary">选择文件</span>
+              </label>
+            </div>
+
+            <!-- Camera Capture Pane -->
+            <div id="tabCamera" class="tab-pane">
+              <div class="camera-stage">
+                <video id="livePreview" autoplay muted playsinline></video>
+                <div id="recCountdown" class="rec-banner hidden"></div>
+              </div>
+              <p class="muted xs camera-tip">
+                建议前 8 秒让受试者保持平静自然并回答中性话题以采集个体基线，倒计时结束后提出关键问题，停止录制即自动提交分析。
+              </p>
+              <div id="camError" class="alert alert-warn hidden"></div>
+              <div class="camera-btn-row">
+                <button id="btnCamOpen" class="btn btn-secondary" type="button">开启预览</button>
+                <button id="btnRecStart" class="btn btn-primary" type="button" disabled>开始录制（含 8s 基线）</button>
+                <button id="btnRecStop" class="btn btn-danger" type="button" disabled>停止并分析</button>
+                <button id="btnCamClose" class="btn btn-ghost" type="button" disabled>关闭设备</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Scene Presets & Engine Configuration -->
+          <div class="studio-card config-stage-col">
+            <form id="uploadForm" class="config-form">
+              <div class="config-section">
+                <div class="config-label">拍摄场景预设</div>
+                <select id="selectPreset" name="scene_preset" class="visually-hidden" aria-hidden="true" tabindex="-1">
+                  <option value="standard_interview" selected>标准访谈单人近景</option>
+                  <option value="multi_person">多人同框访谈</option>
+                  <option value="compressed_remote">远程会议与压缩视频</option>
+                </select>
+                <div id="presetCards" class="preset-cards" role="radiogroup" aria-label="拍摄场景预设">
+                  <button class="preset-card active" data-preset="standard_interview" type="button">
+                    <div class="preset-head">
+                      <strong>标准访谈单人近景</strong>
+                      <span class="preset-tag">五模态均衡</span>
+                    </div>
+                    <div class="preset-desc">正脸清晰、光照稳定录制，均衡融合面部、眼动、脉搏、声学与语言线索</div>
+                  </button>
+                  <button class="preset-card" data-preset="multi_person" type="button">
+                    <div class="preset-head">
+                      <strong>多人同框访谈</strong>
+                      <span class="preset-tag">目标锁定</span>
+                    </div>
+                    <div class="preset-desc">画面出现多名人物时启用连续坐标主受试者锁定，适度提升声学与语言权重</div>
+                  </button>
+                  <button class="preset-card" data-preset="compressed_remote" type="button">
+                    <div class="preset-head">
+                      <strong>远程会议与压缩视频</strong>
+                      <span class="preset-tag">抗压缩模式</span>
+                    </div>
+                    <div class="preset-desc">高压缩会议录屏场景自动压低易失真的 rPPG 权重，侧重声学与微表情</div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="config-section">
+                <div class="config-label">多人画面主受试者锁定</div>
+                <select id="selectFacePolicy" name="face_policy" class="visually-hidden" aria-hidden="true" tabindex="-1">
+                  <option value="largest" selected>画面最大人脸</option>
+                  <option value="left">画面左侧受试者</option>
+                  <option value="right">画面右侧受试者</option>
+                  <option value="center">画面居中受试者</option>
+                </select>
+                <div id="facePolicyGroup" class="seg-pills" role="radiogroup" aria-label="主受试者锁定策略">
+                  <button class="seg-pill active" data-policy="largest" type="button">最大人脸</button>
+                  <button class="seg-pill" data-policy="left" type="button">左侧人物</button>
+                  <button class="seg-pill" data-policy="right" type="button">右侧人物</button>
+                  <button class="seg-pill" data-policy="center" type="button">居中人物</button>
+                </div>
+              </div>
+
+              <div class="config-section">
+                <label class="checkbox-field" for="chkEnableAsr">
+                  <input id="chkEnableAsr" name="enable_asr" type="checkbox" checked/>
+                  <span>开启本地 Whisper 语音转写与双语语言学线索提取</span>
+                </label>
+              </div>
+
+              <details class="advanced-fold">
+                <summary>高级采集参数（标题、手动基线区间、Whisper 模型与演示选项）</summary>
+                <div class="advanced-body">
+                  <label class="field-label" for="inputTitle">
+                    <span>分析记录标题</span>
+                    <input id="inputTitle" name="title" type="text" placeholder="留空则自动使用视频文件名"/>
+                  </label>
+                  <div class="form-row two-col">
+                    <label class="field-label" for="inputBaseStart">
+                      <span>基线起点秒数</span>
+                      <input id="inputBaseStart" name="baseline_start" type="number" min="0" step="0.5" placeholder="留空自动选平稳窗"/>
+                    </label>
+                    <label class="field-label" for="inputBaseEnd">
+                      <span>基线终点秒数</span>
+                      <input id="inputBaseEnd" name="baseline_end" type="number" min="0" step="0.5" placeholder="例如 8.0"/>
+                    </label>
+                  </div>
+                  <div class="form-row two-col">
+                    <label class="field-label" for="selectWhisperModel">
+                      <span>Whisper 模型</span>
+                      <select id="selectWhisperModel" name="whisper_model">
+                        <option value="tiny">tiny 最快</option>
+                        <option value="base" selected>base 均衡</option>
+                        <option value="small">small 高精度</option>
+                        <option value="medium">medium 旗舰</option>
+                      </select>
+                    </label>
+                    <label class="field-label" for="selectLanguage">
+                      <span>语音语言提示</span>
+                      <select id="selectLanguage" name="language">
+                        <option value="">自动识别</option>
+                        <option value="zh">中文</option>
+                        <option value="en">英文</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label class="inline-check" for="demoEnableAsr">
+                    <input type="checkbox" id="demoEnableAsr"/>
+                    <span>演示样本也启用本地 Whisper 实时转写</span>
+                  </label>
+                </div>
+              </details>
+
+              <div class="form-actions">
+                <button id="btnStartAnalyze" class="btn btn-primary btn-wide" type="submit">开始本地多模态分析</button>
+                <button id="btnClearFiles" class="btn btn-ghost" type="button">重置</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Bottom 5-Modality Sensor Capability Strip -->
+        <div class="capability-strip" aria-label="五模态本地分析能力">
+          <div class="cap-item" style="--cap-col:#f472b6">
+            <div class="cap-title"><i class="cap-dot"></i>面部微表情</div>
+            <div class="cap-sub">ARKit 52 维动作单元 · 0.04s 瞬时微表情脉冲</div>
+          </div>
+          <div class="cap-item" style="--cap-col:#fbbf24">
+            <div class="cap-title"><i class="cap-dot"></i>眼动与头部姿态</div>
+            <div class="cap-sub">EAR 眨眼抑制反弹 · 视线回避与欧拉角速度</div>
+          </div>
+          <div class="cap-item" style="--cap-col:#2dd4bf">
+            <div class="cap-title"><i class="cap-dot"></i>非接触脉搏 rPPG</div>
+            <div class="cap-sub">POS 皮肤正交投影 · 心率与 100Hz HRV RMSSD</div>
+          </div>
+          <div class="cap-item" style="--cap-col:#38bdf8">
+            <div class="cap-title"><i class="cap-dot"></i>语音副语言声学</div>
+            <div class="cap-sub">YIN 基频无倍频跳变 · 逐周期微扰与话轮停顿</div>
+          </div>
+          <div class="cap-item" style="--cap-col:#a78bfa">
+            <div class="cap-title"><i class="cap-dot"></i>双语语言学模式</div>
+            <div class="cap-sub">Whisper 离线转写 · Newman 词类与句首应答延迟</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View B: Multimodal Forensic Workbench -->
+      <section id="workbenchView" class="workbench-view hidden">
+        <div id="disclaimerBox" class="disclaimer-bar"></div>
+        <div id="warningsBox" class="alert alert-warn hidden"></div>
+
+        <!-- Top Stage: Video Monitor (Left) + Synced Telemetry Inspector (Right) -->
+        <div class="stage-grid">
+          <!-- Left: Cinema Monitor + Overlay Telemetry HUD + NLE Transport Bar -->
+          <div class="studio-card monitor-panel">
+            <div class="monitor-head">
+              <div class="title-block">
+                <h2 id="reportTitle">分析结果</h2>
+                <div id="reportMeta" class="muted xs num"></div>
+              </div>
+              <span id="hudLiveRisk" class="risk-pill risk-low">实时监测平稳</span>
+            </div>
+
+            <div class="video-stage">
+              <video id="resultVideo" controls preload="metadata"></video>
+              <canvas id="faceOverlayCanvas" class="face-overlay-canvas" aria-hidden="true"></canvas>
+              <div class="hud-overlay-tl">
+                <span id="hudTimecode" class="hud-chip mono num">TC 00:00.0</span>
+              </div>
+              <div class="hud-overlay-tr">
+                <span id="hudLiveBpm" class="hud-chip mono num">HR -- BPM</span>
+                <span id="hudLiveF0" class="hud-chip mono num">F0 -- Hz</span>
+                <span id="hudLiveScore" class="hud-chip hud-chip-accent mono num">DEV 0.0</span>
+              </div>
+            </div>
+
+            <div class="transport-bar">
+              <div class="transport-left">
+                <button id="btnStepBack" class="btn btn-xs btn-secondary num" type="button" title="后退 1 秒">-1s</button>
+                <button id="btnPlayPause" class="btn btn-xs btn-primary" type="button">播放</button>
+                <button id="btnStepFwd" class="btn btn-xs btn-secondary num" type="button" title="前进 1 秒">+1s</button>
+                <div class="speed-group" aria-label="播放倍速">
+                  <button class="speed-btn" data-speed="0.5" type="button">0.5x</button>
+                  <button class="speed-btn active" data-speed="1" type="button">1x</button>
+                  <button class="speed-btn" data-speed="1.5" type="button">1.5x</button>
+                </div>
+              </div>
+              <div class="transport-right">
+                <span id="playTimeBadge" class="mono num time-readout">00:00.0 / 00:00.0</span>
+                <button id="btnToggleFaceHud" class="btn btn-xs btn-secondary active-toggle" type="button">追踪框: 开</button>
+                <button id="btnJumpBaseline" class="btn btn-xs btn-ghost" type="button">跳至基线</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Compact Gauge Header + 4-Tab Synced Inspector -->
+          <div class="studio-card inspector-panel">
+            <div class="score-header">
+              <div class="gauge-compact-wrap">
+                <svg class="gauge-svg" viewBox="0 0 184 108" aria-label="综合偏离风险仪表盘">
+                  <defs>
+                    <filter id="gaugeGlow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur stdDeviation="2.6" result="blur"/>
+                      <feMerge>
+                        <feMergeNode in="blur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <path class="gauge-seg gauge-seg-low" d="M 26 92 A 66 66 0 0 1 71.60 29.23"/>
+                  <path class="gauge-seg gauge-seg-mod" d="M 71.60 29.23 A 66 66 0 0 1 121.96 33.19"/>
+                  <path class="gauge-seg gauge-seg-high" d="M 121.96 33.19 A 66 66 0 0 1 158 92"/>
+                  <line class="gauge-tick" x1="74.39" y1="37.79" x2="69.13" y2="21.62"/>
+                  <line class="gauge-tick" x1="117.88" y1="41.21" x2="125.60" y2="26.07"/>
+                  <text class="gauge-tick-lbl" x="20" y="103" text-anchor="middle">0</text>
+                  <text class="gauge-tick-lbl" x="67" y="14" text-anchor="middle">40</text>
+                  <text class="gauge-tick-lbl" x="129" y="19" text-anchor="middle">65</text>
+                  <text class="gauge-tick-lbl" x="164" y="103" text-anchor="middle">100</text>
+                  <path id="gaugeArc" class="gauge-arc" filter="url(#gaugeGlow)" d="M 26 92 A 66 66 0 0 1 158 92" stroke-dasharray="207.35" stroke-dashoffset="207.35"/>
+                </svg>
+                <div class="gauge-readout">
+                  <div id="overallScore" class="big-score num">0.0</div>
+                </div>
+              </div>
+
+              <div class="score-summary-col">
+                <div class="score-badge-row">
+                  <span class="muted xs">全片综合偏离评估</span>
+                  <span id="riskBadge" class="risk-pill risk-low">平稳接近基线</span>
+                </div>
+                <div class="mini-kpi-grid">
+                  <div class="mini-kpi">
+                    <span>峰值</span>
+                    <strong id="peakScore" class="num">0.0</strong>
+                  </div>
+                  <div class="mini-kpi">
+                    <span>置信度</span>
+                    <strong id="overallConfidence" class="num">0%</strong>
+                  </div>
+                  <div class="mini-kpi">
+                    <span>基线均分</span>
+                    <strong id="baselineAvgScore" class="num">0.0</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4-Tab Synced Inspector -->
+            <div class="inspector-tabs" role="tablist">
+              <button class="insp-tab active" data-insp="live" role="tab" aria-selected="true" type="button">实时五模态</button>
+              <button class="insp-tab" data-insp="transcript" role="tab" aria-selected="false" type="button">同步转写</button>
+              <button class="insp-tab" data-insp="anomalies" role="tab" aria-selected="false" type="button">
+                异常证据 <span id="anomalyCount" class="tab-badge num">0</span>
+              </button>
+              <button class="insp-tab" data-insp="calibration" role="tab" aria-selected="false" type="button">基线校准</button>
+            </div>
+
+            <div class="inspector-body">
+              <!-- Inspector Pane 1: Live 5-Modality Telemetry -->
+              <div id="paneLive" class="insp-pane active">
+                <div id="modalityCards" class="live-modality-list"></div>
+              </div>
+
+              <!-- Inspector Pane 2: Synchronized Transcript -->
+              <div id="paneTranscript" class="insp-pane">
+                <div class="cue-legend">
+                  <span class="cue-dot cue-honesty">强调诚实</span>
+                  <span class="cue-dot cue-negation">否定防御</span>
+                  <span class="cue-dot cue-filler">迟疑填充</span>
+                  <span class="cue-dot cue-hedging">模糊回避</span>
+                  <span class="cue-dot cue-fps">第一人称</span>
+                </div>
+                <div id="transcriptList" class="insp-scroll-list"></div>
+              </div>
+
+              <!-- Inspector Pane 3: Anomaly Evidence Feed -->
+              <div id="paneAnomalies" class="insp-pane">
+                <div id="anomalyList" class="insp-scroll-list"></div>
+              </div>
+
+              <!-- Inspector Pane 4: Baseline Recalibration & Actions -->
+              <div id="paneCalibration" class="insp-pane">
+                <div class="recal-box">
+                  <div class="recal-header">
+                    <span class="muted xs">基线模式与预设调节</span>
+                    <button id="btnRestoreExternalBaseline" class="btn btn-xs btn-secondary hidden" type="button">恢复独立基线</button>
+                  </div>
+                  <div class="form-row two-col">
+                    <label class="field-label" for="calMode">
+                      <span>基线校准模式</span>
+                      <select id="calMode">
+                        <option value="auto">自动前段平稳窗口</option>
+                        <option value="manual_segment">手动指定时间区间</option>
+                        <option value="external_video">独立平静基线视频</option>
+                      </select>
+                    </label>
+                    <label class="field-label" for="calPreset">
+                      <span>场景预设权重</span>
+                      <select id="calPreset">
+                        <option value="standard_interview">标准访谈单人近景</option>
+                        <option value="multi_person">多人同框访谈</option>
+                        <option value="compressed_remote">远程会议与压缩视频</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  <div id="manualRangeControls" class="range-grid">
+                    <div class="range-item">
+                      <div class="range-label">
+                        <label for="calStartNum">基线起点 (s)</label>
+                        <button id="btnPickBaseStart" class="btn-link" type="button">取当前</button>
+                      </div>
+                      <div class="range-inputs">
+                        <input id="calStartRange" type="range" min="0" max="20" step="0.5" value="0" aria-label="基线起点滑块"/>
+                        <input id="calStartNum" type="number" min="0" max="20" step="0.5" value="0" class="num"/>
+                      </div>
+                    </div>
+                    <div class="range-item">
+                      <div class="range-label">
+                        <label for="calEndNum">基线终点 (s)</label>
+                        <button id="btnPickBaseEnd" class="btn-link" type="button">取当前</button>
+                      </div>
+                      <div class="range-inputs">
+                        <input id="calEndRange" type="range" min="0.5" max="20" step="0.5" value="8" aria-label="基线终点滑块"/>
+                        <input id="calEndNum" type="number" min="0.5" max="20" step="0.5" value="8" class="num"/>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p id="baselineDesc" class="muted xs baseline-desc"></p>
+
+                  <div class="recal-actions">
+                    <button id="btnRecalibrate" class="btn btn-primary btn-sm" type="button">应用校准并重算</button>
+                    <button id="btnExportHtml" class="btn btn-secondary btn-sm" type="button">导出报告</button>
+                    <button id="btnDeleteCurrent" class="btn btn-danger-outline btn-sm" type="button">删除记录</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle: Full-Width Multi-Track Polygraph Timeline -->
+        <section class="studio-card timeline-panel">
+          <div class="timeline-head">
+            <div class="timeline-head-left">
+              <h2>多模态同步时间轴</h2>
+              <div class="seg-tabs seg-tabs-xs" role="tablist" aria-label="时间轴显示模式">
+                <button id="btnModeOverlay" class="tab-btn active" type="button">叠加曲线</button>
+                <button id="btnModeStacked" class="tab-btn" type="button">分轨遥测</button>
+              </div>
+              <span class="muted xs">点击或左右拖拽游标可实时联动视频画面与遥测读数</span>
+            </div>
+            <div id="trackToggles" class="track-toggles"></div>
+          </div>
+          <div id="timelineWrap" class="canvas-wrap">
+            <canvas id="timelineCanvas"></canvas>
+            <div id="timelineTooltip" class="timeline-tooltip hidden"></div>
+          </div>
+        </section>
+
+        <!-- Bottom: Q&A Segment Comparison -->
+        <section id="qaSection" class="studio-card qa-panel">
+          <div class="qa-head">
+            <div class="qa-head-left">
+              <h2>问答分段标记与逐题风险对比</h2>
+              <span id="qaCountBadge" class="badge-count num">0</span>
+            </div>
+            <span class="muted xs">支持标注中性题、关键题与对照题，并一键将中性题设为个体基线</span>
+          </div>
+
+          <form id="qaForm" class="qa-form">
+            <div class="field-group">
+              <div class="field-head">
+                <label for="qaLabel">问题标签</label>
+              </div>
+              <input id="qaLabel" type="text" placeholder="例如：Q3 是否接触过涉事文件" required/>
+            </div>
+            <div class="field-group">
+              <div class="field-head">
+                <label for="qaKind">问题类型</label>
+              </div>
+              <select id="qaKind">
+                <option value="critical">关键问题</option>
+                <option value="neutral">中性问题</option>
+                <option value="control">对照问题</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <div class="field-head">
+                <label for="qaStart">开始秒</label>
+                <button id="btnQaStartNow" class="btn-link" type="button">取当前</button>
+              </div>
+              <input id="qaStart" type="number" min="0" step="0.5" value="0" class="num" required/>
+            </div>
+            <div class="field-group">
+              <div class="field-head">
+                <label for="qaEnd">结束秒</label>
+                <button id="btnQaEndNow" class="btn-link" type="button">取当前</button>
+              </div>
+              <input id="qaEnd" type="number" min="0.5" step="0.5" value="5" class="num" required/>
+            </div>
+            <button id="btnAddQa" class="btn btn-primary btn-sm" type="submit">新增标记</button>
+          </form>
+
+          <div class="table-wrap">
+            <table class="qa-table">
+              <thead>
+                <tr>
+                  <th>问题标签</th>
+                  <th>类型</th>
+                  <th>区间</th>
+                  <th>均分</th>
+                  <th>峰值</th>
+                  <th>基线增量</th>
+                  <th>风险等级</th>
+                  <th>触发模态</th>
+                  <th>对应转写摘录</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="qaTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Drawers & Confirmation Modal -->
+  <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="guideDrawer" class="drawer" aria-label="科学原理与指标解读" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>科学原理与指标解读</h2>
+      <button class="btn btn-ghost btn-xs drawer-close" data-close="guideDrawer" type="button">关闭</button>
+    </div>
+    <div class="drawer-body guide-content">
+      <div class="guide-card">
+        <h3>1. 个体相对基线校准（非绝对阈值）</h3>
+        <p>人类个体在静息心率、眨眼习惯、音高基频与口头禅上差异巨大。系统对每个特征计算受试者平静基线的中位数与 1.4826×MAD 稳健尺度，并设置防静止除零下限，仅度量相对自身平静状态的偏离。</p>
+      </div>
+      <div class="guide-card">
+        <h3>2. 五大客观信号模态</h3>
+        <ul>
+          <li><strong>面部微表情</strong>：基于 MediaPipe ARKit 52 维 Blendshapes，提取 AU4 皱眉、AU15/23/24 抿唇压迫、非杜兴假笑不对称度以及持续 0.04s 至 0.55s 的瞬时微表情脉冲。</li>
+          <li><strong>眼动与头部姿态</strong>：结合眼部纵横比 EAR 与眨眼 Blendshape 提取眨眼率与 3 秒滑窗反弹、视线回避与欧拉角速度。</li>
+          <li><strong>非接触脉搏 rPPG</strong>：从额头与双颊 YCrCb 肤色掩码 ROI 提取皮肤颜色，经 Wang 2016 POS 正交投影与 0.7-3.0Hz 带通估计心率，并经 100Hz 三次样条插值计算 HRV RMSSD。</li>
+          <li><strong>语音副语言声学</strong>：65Hz 高通滤波后使用 YIN CMNDF 基频估计杜绝倍频跳变，统计基频引导逐周期微扰 Jitter、振幅微扰 Shimmer、话轮停顿比与近似音节速率。</li>
+          <li><strong>语言学与应答模式</strong>：本地 faster-whisper CPU int8 转写，结合 Newman 2003 双语非重叠词类与上下文边界消歧提取迟疑填充、模糊回避、刻意强调诚实、否定防御、第一人称单数占比下降以及句首应答延迟。</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <h3>3. 多模态协同融合与防误报机制</h3>
+        <p>各模态按场景预设权重乘以实时信号置信度动态归一化。同一秒至少两个独立模态超过 55 分时叠加最高 10 分协同加成；仅单一模态孤立飙升而至少两个高置信度模态低于 30 分时乘以 0.85 抑制误报。</p>
+      </div>
+      <div class="guide-card">
+        <h3>4. 风险分级定义</h3>
+        <ul>
+          <li><strong>0 - 39 分</strong>：平稳接近基线</li>
+          <li><strong>40 - 64 分</strong>：轻中度认知负荷波动</li>
+          <li><strong>65 - 100 分</strong>：多模态显著偏离基线</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <div id="confirmModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-hidden="true">
+    <div class="modal-card">
+      <h3 id="confirmTitle">确认删除分析记录</h3>
+      <p id="confirmDesc" class="muted small">此操作将从本地 SQLite 数据库与磁盘上传目录中永久移除该记录及对应视频文件。</p>
+      <div class="modal-actions">
+        <button id="btnConfirmCancel" class="btn btn-secondary" type="button">取消</button>
+        <button id="btnConfirmOk" class="btn btn-danger" type="button">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
