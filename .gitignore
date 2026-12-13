@@ -35,3 +35,43 @@ Thumbs.db
 *.log
 .env
 .env.*
+
+# Additional Python packaging / tooling artifacts
+.Python
+*.so
+*.egg
+MANIFEST
+.installed.cfg
+develop-eggs/
+downloads/
+sdist/
+var/
+wheels/
+share/python-wheels/
+
+# Extended test / type-check / docs caches
+.tox/
+.nox/
+.hypothesis/
+.coverage.*
+coverage.xml
+nosetests.xml
+.pyre/
+.pytype/
+cython_debug/
+
+# Editor / OS extras and local version pinning
+*.swp
+*.swo
+*~
+.python-version
+
+# Frontend dependencies (reserved for future UI tooling)
+node_modules/
+
+# Local media outputs (fixtures under tests/ stay tracked)
+*.mp4
+*.webm
+*.mov
+*.wav
+*.m4a
