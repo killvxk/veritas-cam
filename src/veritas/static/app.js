@@ -1,25 +1,122 @@
+const THEME_PALETTES = {
+  light: {
+    tracks: {
+      overall: "#201c30",
+      micro_expression: "#e0483e",
+      ocular_head: "#c97a00",
+      rppg: "#138a5e",
+      audio_prosody: "#1a73b8",
+      linguistic: "#7c4dff",
+    },
+    risk: {
+      low: "#1d7a4a",
+      moderate: "#b4690e",
+      elevated: "#d23a1c",
+    },
+    kind: {
+      neutral: "#1d7a4a",
+      critical: "#d23a1c",
+      control: "#b4690e",
+    },
+    cue: {
+      honesty_emphasis: "#d23a1c",
+      negation: "#e67700",
+      filler: "#eab308",
+      hedging: "#1a73b8",
+      first_person_singular: "#1d7a4a",
+    },
+    plotBg: "#fffcf7",
+    gridLine: "rgba(32, 28, 48, 0.08)",
+    gridLineH: "rgba(32, 28, 48, 0.07)",
+    thresh40: "rgba(180, 105, 14, 0.42)",
+    thresh65: "rgba(210, 58, 28, 0.45)",
+    thresh65Subtle: "rgba(210, 58, 28, 0.25)",
+    axisText: "#6c6579",
+    baselineBg: "rgba(29, 122, 74, 0.11)",
+    baselineText: "#1d7a4a",
+    anomalyBg: "rgba(210, 58, 28, 0.1)",
+    qaText: "#201c30",
+    laneBg: "rgba(32, 28, 48, 0.025)",
+    laneStroke: "rgba(32, 28, 48, 0.09)",
+    laneLabel: "#3c364f",
+    areaTop: "rgba(210, 58, 28, 0.16)",
+    areaMid: "rgba(255, 201, 62, 0.05)",
+    areaBottom: "rgba(255, 249, 241, 0)",
+    hoverCross: "rgba(32, 28, 48, 0.35)",
+    dotStroke: "#fffcf7",
+    playhead: "#d23a1c",
+    scopeCursor: "rgba(210, 58, 28, 0.65)",
+    scopeDotStroke: "#fffcf7",
+  },
+  dark: {
+    tracks: {
+      overall: "#fff3e6",
+      micro_expression: "#ff7a6b",
+      ocular_head: "#ffc93e",
+      rppg: "#38d9a9",
+      audio_prosody: "#4dabf7",
+      linguistic: "#b197fc",
+    },
+    risk: {
+      low: "#6ee7a8",
+      moderate: "#ffc93e",
+      elevated: "#ff7a5f",
+    },
+    kind: {
+      neutral: "#6ee7a8",
+      critical: "#ff7a5f",
+      control: "#ffc93e",
+    },
+    cue: {
+      honesty_emphasis: "#ff7a5f",
+      negation: "#ffa94d",
+      filler: "#ffc93e",
+      hedging: "#4dabf7",
+      first_person_singular: "#6ee7a8",
+    },
+    plotBg: "#13101d",
+    gridLine: "rgba(244, 239, 250, 0.065)",
+    gridLineH: "rgba(244, 239, 250, 0.075)",
+    thresh40: "rgba(255, 201, 62, 0.42)",
+    thresh65: "rgba(255, 122, 95, 0.48)",
+    thresh65Subtle: "rgba(255, 122, 95, 0.25)",
+    axisText: "#aaa2b8",
+    baselineBg: "rgba(110, 231, 168, 0.12)",
+    baselineText: "#6ee7a8",
+    anomalyBg: "rgba(255, 122, 95, 0.13)",
+    qaText: "#f4effa",
+    laneBg: "rgba(255, 255, 255, 0.025)",
+    laneStroke: "rgba(255, 255, 255, 0.08)",
+    laneLabel: "#d7d0e3",
+    areaTop: "rgba(255, 106, 77, 0.22)",
+    areaMid: "rgba(255, 201, 62, 0.05)",
+    areaBottom: "rgba(19, 16, 29, 0)",
+    hoverCross: "rgba(244, 239, 250, 0.38)",
+    dotStroke: "#13101d",
+    playhead: "#ff6a4d",
+    scopeCursor: "rgba(255, 106, 77, 0.65)",
+    scopeDotStroke: "#13101d",
+  },
+};
+
 const TRACK_META = [
-  { key: "overall", label: "综合偏离分", short: "综合偏离", color: "#f8fafc", width: 2.5 },
-  { key: "micro_expression", label: "面部微表情", short: "微表情", color: "#f472b6", width: 1.6 },
-  { key: "ocular_head", label: "眼动与头部姿态", short: "眼动头姿", color: "#fbbf24", width: 1.6 },
-  { key: "rppg", label: "非接触脉搏 rPPG", short: "脉搏 rPPG", color: "#2dd4bf", width: 1.6 },
-  { key: "audio_prosody", label: "语音副语言声学", short: "副语言声学", color: "#38bdf8", width: 1.6 },
-  { key: "linguistic", label: "语言学与应答模式", short: "语言线索", color: "#a78bfa", width: 1.6 },
+  { key: "overall", label: "综合偏离分", short: "综合偏离", width: 2.5, toneVar: "" },
+  { key: "micro_expression", label: "面部微表情", short: "微表情", width: 1.7, toneVar: "var(--peach)" },
+  { key: "ocular_head", label: "眼动与头部姿态", short: "眼动头姿", width: 1.7, toneVar: "var(--butter)" },
+  { key: "rppg", label: "非接触脉搏 rPPG", short: "脉搏 rPPG", width: 1.7, toneVar: "var(--mint)" },
+  { key: "audio_prosody", label: "语音副语言声学", short: "副语言声学", width: 1.7, toneVar: "var(--sky)" },
+  { key: "linguistic", label: "语言学与应答模式", short: "语言线索", width: 1.7, toneVar: "var(--lilac)" },
 ];
 
 const KIND_LABELS = {
-  neutral: ["中性问题", "kind-neutral", "#10b981"],
-  critical: ["关键问题", "kind-critical", "#f43f5e"],
-  control: ["对照问题", "kind-control", "#f59e0b"],
+  neutral: ["中性问题", "kind-neutral"],
+  critical: ["关键问题", "kind-critical"],
+  control: ["对照问题", "kind-control"],
 };
 
-const CUE_COLORS = {
-  honesty_emphasis: "#f43f5e",
-  negation: "#fb923c",
-  filler: "#facc15",
-  hedging: "#38bdf8",
-  first_person_singular: "#34d399",
-};
+function getThemePalette() {
+  return document.documentElement.classList.contains("dark") ? THEME_PALETTES.dark : THEME_PALETTES.light;
+}
 
 const MODALITY_METRIC_PRIORITY = {
   micro_expression: ["brow_tension", "lip_compression", "smile_asymmetry"],
@@ -47,6 +144,7 @@ const state = {
   hoverTime: null,
   isScrubbing: false,
   showFaceHud: true,
+  theme: "light",
   rafId: null,
   offscreenCanvas: null,
   timelineLayout: null,
@@ -115,13 +213,29 @@ async function fetchJson(url, opts = {}) {
   return data;
 }
 
+function withViewTransition(fn) {
+  const reduced =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (typeof document.startViewTransition === "function" && !reduced) {
+    return document.startViewTransition(fn);
+  }
+  fn();
+  return null;
+}
+
 // View switching (Capture Studio <-> Forensic Workbench)
 function showCaptureView() {
-  $("workbenchView").classList.add("hidden");
-  $("captureView").classList.remove("hidden");
-  $("btnTopExport").classList.add("hidden");
-  $("sessionBreadcrumb").textContent = "新建采集与导入工作区";
-  renderRailHistory();
+  const apply = () => {
+    $("workbenchView").classList.add("hidden");
+    $("captureView").classList.remove("hidden");
+    $("btnTopExport").classList.add("hidden");
+    $("sessionBreadcrumb").textContent = "新建采集与导入工作区";
+    renderRailHistory();
+  };
+  const switching = $("captureView").classList.contains("hidden");
+  if (switching) withViewTransition(apply);
+  else apply();
 }
 
 function showWorkbenchView(report) {
@@ -131,12 +245,11 @@ function showWorkbenchView(report) {
   $("sessionBreadcrumb").textContent = `${report.title} · ${report.duration_sec.toFixed(1)}s`;
 }
 
-// Confirmation modal
+// Confirmation modal (native <dialog>)
 function bindConfirmModal() {
+  const modal = $("confirmModal");
   const finish = (accepted) => {
-    const modal = $("confirmModal");
-    modal.classList.remove("is-open");
-    modal.setAttribute("aria-hidden", "true");
+    if (modal.open) modal.close();
     if (state.confirmResolver) {
       const fn = state.confirmResolver;
       state.confirmResolver = null;
@@ -145,8 +258,12 @@ function bindConfirmModal() {
   };
   $("btnConfirmCancel").addEventListener("click", () => finish(false));
   $("btnConfirmOk").addEventListener("click", () => finish(true));
-  $("confirmModal").addEventListener("click", (e) => {
-    if (e.target === $("confirmModal")) finish(false);
+  modal.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    finish(false);
+  });
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) finish(false);
   });
 }
 
@@ -156,14 +273,63 @@ function openConfirmModal({ title, desc }) {
     $("confirmTitle").textContent = title || "确认操作";
     $("confirmDesc").textContent = desc || "";
     const modal = $("confirmModal");
-    modal.classList.add("is-open");
-    modal.setAttribute("aria-hidden", "false");
+    if (!modal.open) modal.showModal();
     $("btnConfirmCancel").focus();
+  });
+}
+
+function applyTheme(mode, useTransition = false) {
+  const apply = () => {
+    const isDark = mode === "dark";
+    state.theme = isDark ? "dark" : "light";
+    document.documentElement.classList.toggle("dark", isDark);
+    const btn = $("btnToggleTheme");
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(isDark));
+      btn.title = isDark ? "切换为浅色主题" : "切换为深色主题";
+    }
+    try {
+      localStorage.setItem("veritas_theme", state.theme);
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+
+    if (state.currentReport) {
+      const pal = getThemePalette();
+      const riskColor = pal.risk[state.currentReport.risk_level] || pal.risk.low;
+      const arc = $("gaugeArc");
+      if (arc) arc.style.stroke = riskColor;
+      const scoreEl = $("overallScore");
+      if (scoreEl) scoreEl.style.color = riskColor;
+      renderModalityCards(state.currentReport);
+      renderTrackToggles(state.currentReport);
+      renderTranscript(state.currentReport);
+      renderTimelineStaticLayer();
+      syncPlayhead($("resultVideo")?.currentTime || 0);
+    }
+  };
+
+  if (useTransition) withViewTransition(apply);
+  else apply();
+}
+
+function initTheme() {
+  let saved = "light";
+  try {
+    const stored = localStorage.getItem("veritas_theme");
+    if (stored === "dark" || stored === "light") saved = stored;
+  } catch {
+    saved = "light";
+  }
+  applyTheme(saved, false);
+  $("btnToggleTheme")?.addEventListener("click", () => {
+    applyTheme(state.theme === "dark" ? "light" : "dark", true);
   });
 }
 
 // App initialization
 async function initApp() {
+  initTheme();
   bindRailAndNavigation();
   bindTabs();
   bindPresetAndPolicyCards();
@@ -709,18 +875,35 @@ function bindTransportControls() {
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.code === "Space" && !$("workbenchView").classList.contains("hidden")) {
-      const tag = document.activeElement?.tagName;
-      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "BUTTON") return;
+    if ($("workbenchView").classList.contains("hidden")) return;
+    if ($("guideDrawer")?.open || $("confirmModal")?.open) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "BUTTON") return;
+    if (e.code === "Space") {
       e.preventDefault();
       if (vid.paused) vid.play();
       else vid.pause();
+    } else if (e.code === "ArrowLeft") {
+      e.preventDefault();
+      seekVideoTo((vid.currentTime || 0) - 1.0);
+    } else if (e.code === "ArrowRight") {
+      e.preventDefault();
+      seekVideoTo((vid.currentTime || 0) + 1.0);
     }
   });
 }
 
 // Render complete report in Forensic Workbench
 function renderReport(report) {
+  const switchingView = $("workbenchView").classList.contains("hidden");
+  if (switchingView) {
+    withViewTransition(() => renderReportContent(report));
+  } else {
+    renderReportContent(report);
+  }
+}
+
+function renderReportContent(report) {
   const prevJobId = state.currentReport?.job_id;
   const isNewJob = prevJobId !== report.job_id;
   state.currentReport = report;
@@ -783,10 +966,10 @@ function renderReport(report) {
   riskBadge.textContent = report.risk_label;
   riskBadge.className = `risk-pill risk-${report.risk_level}`;
 
-  const arcLen = 207.35;
+  const pal = getThemePalette();
+  const arcLen = 213.63;
   const arc = $("gaugeArc");
-  const riskColor =
-    report.risk_level === "elevated" ? "#f43f5e" : report.risk_level === "moderate" ? "#f59e0b" : "#10b981";
+  const riskColor = pal.risk[report.risk_level] || pal.risk.low;
   arc.style.strokeDashoffset = String(arcLen * (1 - Math.max(0, Math.min(100, score)) / 100));
   arc.style.stroke = riskColor;
   $("overallScore").style.color = riskColor;
@@ -813,11 +996,14 @@ function formatMetricValue(key, val) {
 
 function renderModalityCards(report) {
   const container = $("modalityCards");
+  const pal = getThemePalette();
   const modTracks = TRACK_META.filter((t) => t.key !== "overall");
   container.innerHTML = modTracks
     .map((meta) => {
       const m = report.modalities?.[meta.key];
       if (!m) return "";
+      const modColor = pal.tracks[meta.key];
+      const toneStyle = meta.toneVar ? `;--scope-tone:${meta.toneVar}` : "";
 
       const keys = MODALITY_METRIC_PRIORITY[meta.key] || Object.keys(m.key_metrics || {});
       let metricSummary = m.available ? `权重 ${Math.round(m.weight * 100)}%` : "已降级";
@@ -835,16 +1021,16 @@ function renderModalityCards(report) {
       }
 
       return `
-        <div class="scope-row ${m.available ? "" : "degraded"}" data-mod-row="${meta.key}" style="--mod-color:${meta.color}">
+        <div class="scope-row ${m.available ? "" : "degraded"}" data-mod-row="${meta.key}" style="--mod-color:${modColor}${toneStyle}">
           <div class="scope-head">
             <div class="scope-head-left">
-              <i class="scope-dot" style="background:${meta.color}"></i>
+              <i class="scope-dot" style="background:${modColor}"></i>
               <span class="scope-name">${escapeHtml(meta.short)}</span>
               <span class="scope-metric num">${escapeHtml(metricSummary)}</span>
             </div>
             <div class="scope-head-right num">
               <span class="muted xs">均 ${m.available ? m.score.toFixed(1) : "—"}</span>
-              <strong class="scope-now" data-live-score="${meta.key}" style="color:${meta.color}">${m.available ? m.score.toFixed(1) : "—"}</strong>
+              <strong class="scope-now" data-live-score="${meta.key}" style="color:${modColor}">${m.available ? m.score.toFixed(1) : "—"}</strong>
             </div>
           </div>
           <div class="scope-canvas-wrap">
@@ -872,6 +1058,7 @@ function sampleSeriesAt(pts, key, tSec) {
 function drawLiveScopes(curSec) {
   const report = state.currentReport;
   if (!report) return;
+  const pal = getThemePalette();
   const pts = report.timeline || [];
   const pastSpan = 6.0;
   const futureSpan = 1.5;
@@ -901,10 +1088,11 @@ function drawLiveScopes(curSec) {
     const padY = 3;
     const yOf = (v) => h - padY - (Math.max(0, Math.min(100, v)) / 100) * (h - padY * 2);
     const playX = (pastSpan / totalSpan) * w;
+    const modColor = pal.tracks[meta.key];
 
     // 65-score threshold guide
     const y65 = yOf(65);
-    ctx.strokeStyle = "rgba(244, 63, 94, 0.25)";
+    ctx.strokeStyle = pal.thresh65Subtle;
     ctx.lineWidth = 1;
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
@@ -936,15 +1124,15 @@ function drawLiveScopes(curSec) {
     const nowY = yOf(sampleSeriesAt(pts, meta.key, curSec));
     if (started) {
       ctx.lineTo(playX, nowY);
-      ctx.strokeStyle = meta.color;
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = modColor;
+      ctx.lineWidth = 1.7;
       ctx.stroke();
 
       // Area fill under past waveform
       ctx.lineTo(playX, h);
       ctx.lineTo(firstX, h);
       ctx.closePath();
-      ctx.fillStyle = `${meta.color}24`;
+      ctx.fillStyle = `${modColor}26`;
       ctx.fill();
     }
 
@@ -959,8 +1147,8 @@ function drawLiveScopes(curSec) {
         if (t > dur) break;
         ctx.lineTo(px, yOf(sampleSeriesAt(pts, meta.key, t)));
       }
-      ctx.strokeStyle = meta.color;
-      ctx.globalAlpha = 0.35;
+      ctx.strokeStyle = modColor;
+      ctx.globalAlpha = 0.36;
       ctx.setLineDash([3, 3]);
       ctx.lineWidth = 1.2;
       ctx.stroke();
@@ -968,7 +1156,7 @@ function drawLiveScopes(curSec) {
     }
 
     // Playhead cursor line & live dot
-    ctx.strokeStyle = "rgba(34, 211, 238, 0.55)";
+    ctx.strokeStyle = pal.scopeCursor;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(playX, 0);
@@ -977,9 +1165,9 @@ function drawLiveScopes(curSec) {
 
     ctx.beginPath();
     ctx.arc(playX, nowY, 2.8, 0, Math.PI * 2);
-    ctx.fillStyle = meta.color;
+    ctx.fillStyle = modColor;
     ctx.fill();
-    ctx.strokeStyle = "#0a0d15";
+    ctx.strokeStyle = pal.scopeDotStroke;
     ctx.lineWidth = 1;
     ctx.stroke();
   });
@@ -1091,12 +1279,12 @@ function drawFaceOverlay(curSec) {
   const pt = pts[idx];
   const scoreNow = pt ? Number(pt.overall || 0) : 0;
   const bpmNow = pt?.bpm ?? null;
-  const frameColor = scoreNow >= 65 ? "#f43f5e" : scoreNow >= 40 ? "#f59e0b" : "#22d3ee";
+  const frameColor = scoreNow >= 65 ? "#ff6a4d" : scoreNow >= 40 ? "#ffc93e" : "#38d9a9";
 
   // 1. Forehead & Cheek rPPG ROI sampling outlines with subtle pulse
   const pulseOsc = bpmNow ? 0.5 + 0.5 * Math.sin(2 * Math.PI * (bpmNow / 60) * curSec) : 0.4;
-  const roiStrokeAlpha = 0.45 + 0.35 * pulseOsc;
-  const roiFillAlpha = 0.05 + 0.08 * pulseOsc;
+  const roiStrokeAlpha = 0.48 + 0.35 * pulseOsc;
+  const roiFillAlpha = 0.06 + 0.08 * pulseOsc;
   [
     { coords: track.forehead, tag: "rPPG 额头区" },
     { coords: track.left_cheek, tag: "" },
@@ -1105,8 +1293,8 @@ function drawFaceOverlay(curSec) {
     if (!roi.coords || roi.coords.length !== 4) return;
     const r = toPx(roi.coords);
     ctx.save();
-    ctx.strokeStyle = `rgba(45, 212, 191, ${roiStrokeAlpha.toFixed(2)})`;
-    ctx.fillStyle = `rgba(45, 212, 191, ${roiFillAlpha.toFixed(2)})`;
+    ctx.strokeStyle = `rgba(56, 217, 169, ${roiStrokeAlpha.toFixed(2)})`;
+    ctx.fillStyle = `rgba(56, 217, 169, ${roiFillAlpha.toFixed(2)})`;
     ctx.lineWidth = 1;
     ctx.setLineDash([3, 3]);
     ctx.fillRect(r.x, r.y, r.w, r.h);
@@ -1160,7 +1348,7 @@ function drawFaceOverlay(curSec) {
   ctx.font = '600 10.5px "JetBrains Mono", Consolas, monospace';
   const twText = ctx.measureText(tagText).width + 12;
   const labelY = fb.y >= box.y + 22 ? fb.y - 20 : fb.y + 4;
-  ctx.fillStyle = "rgba(7, 9, 15, 0.82)";
+  ctx.fillStyle = "rgba(21, 18, 31, 0.84)";
   ctx.fillRect(fb.x, labelY, twText, 17);
   ctx.strokeStyle = `${frameColor}88`;
   ctx.lineWidth = 1;
@@ -1227,12 +1415,14 @@ function seekVideoTo(sec) {
 // Timeline Mode & Track Toggles
 function renderTrackToggles(report) {
   const container = $("trackToggles");
+  const pal = getThemePalette();
   container.innerHTML = TRACK_META.map((t) => {
     const off = !state.visibleTracks.has(t.key);
     const avail = t.key === "overall" || report.modalities?.[t.key]?.available;
+    const col = pal.tracks[t.key];
     return `
       <button class="track-chip ${off || !avail ? "off" : ""}" data-track="${t.key}" type="button">
-        <i class="track-swatch" style="background:${t.color}"></i>
+        <i class="track-swatch" style="background:${col}"></i>
         <span>${escapeHtml(t.short)}</span>
       </button>
     `;
@@ -1299,18 +1489,19 @@ function renderTimelineStaticLayer() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, layout.w, layout.h);
 
+  const pal = getThemePalette();
   const plotW = layout.w - layout.padL - layout.padR;
   const plotH = layout.h - layout.padT - layout.padB;
   const dur = Math.max(1, report.duration_sec);
   const xOf = (t) => layout.padL + (Math.max(0, Math.min(dur, t)) / dur) * plotW;
 
   // Plot background
-  ctx.fillStyle = "#06080f";
+  ctx.fillStyle = pal.plotBg;
   ctx.fillRect(layout.padL, layout.padT, plotW, plotH);
 
   // Vertical time guide grid
   const tickCount = Math.min(10, Math.max(2, Math.round(dur / 2)));
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.045)";
+  ctx.strokeStyle = pal.gridLine;
   ctx.lineWidth = 1;
   for (let i = 1; i < tickCount; i++) {
     const gx = xOf((dur * i) / tickCount);
@@ -1324,10 +1515,10 @@ function renderTimelineStaticLayer() {
   if (report.baseline.start_sec != null && report.baseline.end_sec != null) {
     const bx0 = xOf(report.baseline.start_sec);
     const bx1 = xOf(report.baseline.end_sec);
-    ctx.fillStyle = "rgba(16, 185, 129, 0.11)";
+    ctx.fillStyle = pal.baselineBg;
     ctx.fillRect(bx0, layout.padT, Math.max(2, bx1 - bx0), plotH);
-    ctx.font = '10.5px "JetBrains Mono", Consolas, monospace';
-    ctx.fillStyle = "#34d399";
+    ctx.font = '600 10.5px "Geist Mono", "JetBrains Mono", Consolas, monospace';
+    ctx.fillStyle = pal.baselineText;
     ctx.textAlign = "left";
     ctx.fillText("基线区间", bx0 + 6, layout.padT + 14);
   }
@@ -1335,18 +1526,18 @@ function renderTimelineStaticLayer() {
   (report.anomalies || []).forEach((ev) => {
     const ax0 = xOf(ev.start_sec);
     const ax1 = xOf(ev.end_sec);
-    ctx.fillStyle = "rgba(244, 63, 94, 0.12)";
+    ctx.fillStyle = pal.anomalyBg;
     ctx.fillRect(ax0, layout.padT, Math.max(3, ax1 - ax0), plotH);
   });
 
   // Top Q&A marker ribbons with clipping
-  ctx.font = '11px "Inter", "Microsoft YaHei", sans-serif';
+  ctx.font = '600 11px "Geist Variable", "PingFang SC", "Microsoft YaHei UI", sans-serif';
   (report.qa_markers || []).forEach((m) => {
     const mx0 = xOf(m.start_sec);
     const mx1 = xOf(m.end_sec);
     const mw = Math.max(4, mx1 - mx0);
-    const col = KIND_LABELS[m.kind]?.[2] || "#22d3ee";
-    ctx.fillStyle = `${col}29`;
+    const col = pal.kind[m.kind] || pal.playhead;
+    ctx.fillStyle = `${col}24`;
     ctx.fillRect(mx0, 5, mw, 20);
     ctx.strokeStyle = col;
     ctx.lineWidth = 1;
@@ -1356,7 +1547,7 @@ function renderTimelineStaticLayer() {
     ctx.beginPath();
     ctx.rect(mx0 + 2, 5, Math.max(0, mw - 4), 20);
     ctx.clip();
-    ctx.fillStyle = "#f3f6fc";
+    ctx.fillStyle = pal.qaText;
     ctx.textAlign = "left";
     ctx.fillText(m.label, mx0 + 6, 19);
     ctx.restore();
@@ -1367,18 +1558,17 @@ function renderTimelineStaticLayer() {
   if (!layout.isStacked) {
     // Overlay Mode
     const yOf = (v) => layout.padT + plotH - (Math.max(0, Math.min(100, v)) / 100) * plotH;
-    ctx.font = '10.5px "JetBrains Mono", Consolas, monospace';
+    ctx.font = '10.5px "Geist Mono", "JetBrains Mono", Consolas, monospace';
     [0, 20, 40, 65, 80, 100].forEach((val) => {
       const yy = yOf(val);
-      ctx.strokeStyle =
-        val === 65 ? "rgba(244,63,94,0.45)" : val === 40 ? "rgba(245,158,11,0.4)" : "rgba(255,255,255,0.065)";
+      ctx.strokeStyle = val === 65 ? pal.thresh65 : val === 40 ? pal.thresh40 : pal.gridLineH;
       ctx.setLineDash(val === 40 || val === 65 ? [5, 4] : []);
       ctx.beginPath();
       ctx.moveTo(layout.padL, yy);
       ctx.lineTo(layout.padL + plotW, yy);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = "#8b9bb4";
+      ctx.fillStyle = pal.axisText;
       ctx.textAlign = "right";
       ctx.fillText(String(val), layout.padL - 8, yy + 4);
     });
@@ -1386,9 +1576,9 @@ function renderTimelineStaticLayer() {
     if (pts.length > 0) {
       if (state.visibleTracks.has("overall")) {
         const grad = ctx.createLinearGradient(0, layout.padT, 0, layout.padT + plotH);
-        grad.addColorStop(0, "rgba(79, 110, 247, 0.2)");
-        grad.addColorStop(0.7, "rgba(34, 211, 238, 0.04)");
-        grad.addColorStop(1, "rgba(34, 211, 238, 0)");
+        grad.addColorStop(0, pal.areaTop);
+        grad.addColorStop(0.65, pal.areaMid);
+        grad.addColorStop(1, pal.areaBottom);
         ctx.beginPath();
         pts.forEach((pt, idx) => {
           const px = xOf(pt.t);
@@ -1410,9 +1600,9 @@ function renderTimelineStaticLayer() {
         if (!state.visibleTracks.has(meta.key)) return;
         if (meta.key !== "overall" && !report.modalities?.[meta.key]?.available) return;
         ctx.beginPath();
-        ctx.strokeStyle = meta.color;
+        ctx.strokeStyle = pal.tracks[meta.key];
         ctx.lineWidth = meta.width;
-        ctx.globalAlpha = meta.key === "overall" ? 0.98 : 0.82;
+        ctx.globalAlpha = meta.key === "overall" ? 0.98 : 0.86;
         pts.forEach((pt, idx) => {
           const px = xOf(pt.t);
           const py = yOf(pt[meta.key] ?? 0);
@@ -1439,17 +1629,18 @@ function renderTimelineStaticLayer() {
       const top = layout.padT + laneIdx * (laneH + laneGap);
       const bottom = top + laneH;
       const yLane = (v) => bottom - 3 - (Math.max(0, Math.min(100, v)) / 100) * Math.max(8, laneH - 8);
+      const col = pal.tracks[meta.key];
 
       // Lane backdrop & label
-      ctx.fillStyle = "rgba(255, 255, 255, 0.022)";
+      ctx.fillStyle = pal.laneBg;
       ctx.fillRect(layout.padL, top, plotW, laneH);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+      ctx.strokeStyle = pal.laneStroke;
       ctx.lineWidth = 1;
       ctx.strokeRect(layout.padL, top, plotW, laneH);
 
       // 65 threshold line inside each lane
       const threshY = yLane(65);
-      ctx.strokeStyle = "rgba(244, 63, 94, 0.25)";
+      ctx.strokeStyle = pal.thresh65Subtle;
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
       ctx.moveTo(layout.padL, threshY);
@@ -1458,10 +1649,10 @@ function renderTimelineStaticLayer() {
       ctx.setLineDash([]);
 
       // Left gutter lane title
-      ctx.fillStyle = meta.color;
+      ctx.fillStyle = col;
       ctx.fillRect(6, top + 6, 3, Math.max(8, laneH - 12));
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = '11px "Inter", "Microsoft YaHei", sans-serif';
+      ctx.fillStyle = pal.laneLabel;
+      ctx.font = '600 11px "Geist Variable", "PingFang SC", "Microsoft YaHei UI", sans-serif';
       ctx.textAlign = "right";
       ctx.fillText(meta.short, layout.padL - 8, top + laneH * 0.5 + 4);
 
@@ -1479,13 +1670,13 @@ function renderTimelineStaticLayer() {
         ctx.lineTo(xOf(dur), bottom);
         ctx.lineTo(xOf(pts[0].t), bottom);
         ctx.closePath();
-        ctx.fillStyle = `${meta.color}1e`;
+        ctx.fillStyle = `${col}22`;
         ctx.fill();
 
         // Stroke line
         ctx.beginPath();
-        ctx.strokeStyle = meta.color;
-        ctx.lineWidth = 1.7;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.8;
         pts.forEach((pt, idx) => {
           const px = xOf(pt.t);
           const py = yLane(pt[meta.key] ?? 0);
@@ -1499,8 +1690,8 @@ function renderTimelineStaticLayer() {
   }
 
   // X-axis ticks
-  ctx.font = '10.5px "JetBrains Mono", Consolas, monospace';
-  ctx.fillStyle = "#8b9bb4";
+  ctx.font = '10.5px "Geist Mono", "JetBrains Mono", Consolas, monospace';
+  ctx.fillStyle = pal.axisText;
   ctx.textAlign = "center";
   for (let i = 0; i <= tickCount; i++) {
     const tv = (dur * i) / tickCount;
@@ -1522,6 +1713,7 @@ function compositeTimeline() {
   ctx.clearRect(0, 0, layout.w, layout.h);
   ctx.drawImage(off, 0, 0, layout.w, layout.h);
 
+  const pal = getThemePalette();
   const plotW = layout.w - layout.padL - layout.padR;
   const plotH = layout.h - layout.padT - layout.padB;
   const dur = Math.max(1, report.duration_sec);
@@ -1530,7 +1722,7 @@ function compositeTimeline() {
   // Hover vertical crosshair & highlight dots (in overlay mode)
   if (state.hoverTime != null && report.timeline?.length) {
     const hx = xOf(state.hoverTime);
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.38)";
+    ctx.strokeStyle = pal.hoverCross;
     ctx.lineWidth = 1;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
@@ -1548,10 +1740,10 @@ function compositeTimeline() {
         if (meta.key !== "overall" && !report.modalities?.[meta.key]?.available) return;
         const py = yOf(pt[meta.key] ?? 0);
         ctx.beginPath();
-        ctx.arc(hx, py, meta.key === "overall" ? 4.0 : 2.8, 0, Math.PI * 2);
-        ctx.fillStyle = meta.color;
+        ctx.arc(hx, py, meta.key === "overall" ? 4.2 : 3.0, 0, Math.PI * 2);
+        ctx.fillStyle = pal.tracks[meta.key];
         ctx.fill();
-        ctx.strokeStyle = "#06080f";
+        ctx.strokeStyle = pal.dotStroke;
         ctx.lineWidth = 1.2;
         ctx.stroke();
       });
@@ -1563,13 +1755,13 @@ function compositeTimeline() {
   const curT = vid ? vid.currentTime || 0 : 0;
   const cx = xOf(curT);
   ctx.save();
-  ctx.strokeStyle = "#22d3ee";
-  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = pal.playhead;
+  ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(cx, layout.padT);
   ctx.lineTo(cx, layout.padT + plotH);
   ctx.stroke();
-  ctx.fillStyle = "#22d3ee";
+  ctx.fillStyle = pal.playhead;
   ctx.beginPath();
   ctx.moveTo(cx, layout.padT + 5);
   ctx.lineTo(cx - 4.5, layout.padT - 1);
@@ -1674,7 +1866,7 @@ function bindVideoAndCanvas() {
       <div class="num"><strong>${fmtTime(t)}</strong> · 综合 <strong>${pt.overall.toFixed(1)}</strong></div>
       <div class="xs muted num">微表情 ${pt.micro_expression.toFixed(0)} / 眼动 ${pt.ocular_head.toFixed(0)} / rPPG ${pt.rppg.toFixed(0)}</div>
       <div class="xs muted num">声学 ${pt.audio_prosody.toFixed(0)} / 语言 ${pt.linguistic.toFixed(0)}</div>
-      ${extras.length ? `<div class="xs num" style="color:var(--accent);margin-top:3px">${extras.join(" · ")}</div>` : ""}
+      ${extras.length ? `<div class="xs num" style="color:var(--coral-text);margin-top:3px">${extras.join(" · ")}</div>` : ""}
     `;
     const rect = canvas.getBoundingClientRect();
     const mouseX = e.clientX - rect.left;
@@ -1853,7 +2045,7 @@ function renderQaTable(report) {
           <td class="small">${escapeHtml(mods)}</td>
           <td class="small muted">${escapeHtml(row.transcript_excerpt || "—")}</td>
           <td class="qa-actions">
-            <button class="btn btn-xs btn-secondary" data-setbase="${row.start_sec},${row.end_sec}" type="button">设为基线</button>
+            <button class="btn btn-xs btn-ctrl" data-setbase="${row.start_sec},${row.end_sec}" type="button">设为基线</button>
             <button class="btn btn-xs btn-danger-outline" data-delqa="${escapeHtml(row.marker_id)}" type="button">删除</button>
           </td>
         </tr>
@@ -1892,7 +2084,7 @@ function renderAnomalies(report) {
     .map((ev) => {
       const evItems = (ev.evidence || []).map((x) => `<li>${escapeHtml(x)}</li>`).join("");
       const quote = ev.transcript_excerpt
-        ? `<div class="xs" style="color:var(--accent);margin-top:5px">语段：${escapeHtml(ev.transcript_excerpt)}</div>`
+        ? `<div class="xs" style="color:var(--coral-text);margin-top:5px">语段：${escapeHtml(ev.transcript_excerpt)}</div>`
         : "";
       return `
         <div class="event-item" data-seek="${ev.start_sec}">
@@ -1918,13 +2110,14 @@ function renderCueHtml(seg) {
   const cues = [...(seg.cues || [])].sort((a, b) => a.start_char - b.start_char);
   if (!cues.length) return escapeHtml(text);
 
+  const pal = getThemePalette();
   let html = "";
   let cursor = 0;
   for (const cue of cues) {
     const s0 = Math.max(cursor, Math.min(text.length, cue.start_char));
     const s1 = Math.max(s0, Math.min(text.length, cue.end_char));
     if (s0 > cursor) html += escapeHtml(text.slice(cursor, s0));
-    const col = CUE_COLORS[cue.category] || "#38bdf8";
+    const col = pal.cue[cue.category] || pal.tracks.audio_prosody;
     html += `<mark class="cue" style="border-color:${col};background:${col}24" title="${escapeHtml(cue.category_label)}">${escapeHtml(text.slice(s0, s1))}</mark>`;
     cursor = s1;
   }
@@ -1978,14 +2171,13 @@ function highlightActiveTranscript(currentSec) {
   });
 }
 
-// Drawers & Left Rail History
+// Drawers (native <dialog>) & Left Rail History
 function openDrawer(id) {
   closeDrawers();
-  $("drawerBackdrop").classList.add("is-open");
-  $("drawerBackdrop").setAttribute("aria-hidden", "false");
   const drawer = $(id);
-  drawer.classList.add("is-open");
-  drawer.setAttribute("aria-hidden", "false");
+  if (drawer && typeof drawer.showModal === "function" && !drawer.open) {
+    drawer.showModal();
+  }
 }
 
 function closeDrawers() {
@@ -1993,25 +2185,26 @@ function closeDrawers() {
   $("drawerBackdrop").setAttribute("aria-hidden", "true");
   $("sessionRail").classList.remove("mobile-open");
   const d = $("guideDrawer");
-  if (d) {
-    d.classList.remove("is-open");
-    d.setAttribute("aria-hidden", "true");
+  if (d && d.open) {
+    d.close();
   }
 }
 
 function bindDrawers() {
   $("btnGuide").addEventListener("click", () => openDrawer("guideDrawer"));
   $("drawerBackdrop").addEventListener("click", closeDrawers);
+  const d = $("guideDrawer");
+  if (d) {
+    d.addEventListener("click", (e) => {
+      if (e.target === d) d.close();
+    });
+  }
   document.querySelectorAll(".drawer-close").forEach((btn) => {
     btn.addEventListener("click", closeDrawers);
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      if ($("confirmModal").classList.contains("is-open")) {
-        $("btnConfirmCancel").click();
-      } else {
-        closeDrawers();
-      }
+    if (e.key === "Escape" && $("sessionRail").classList.contains("mobile-open")) {
+      closeDrawers();
     }
   });
 }

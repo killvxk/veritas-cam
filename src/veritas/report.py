@@ -7,26 +7,34 @@ from veritas.config import FEATURE_LABELS, MODALITY_KEYS, MODALITY_LABELS
 from veritas.models import AnalysisReport, TranscriptSegment
 
 _MODALITY_COLORS: dict[str, str] = {
-    "overall": "#f8fafc",
-    "micro_expression": "#f472b6",
-    "ocular_head": "#fbbf24",
-    "rppg": "#2dd4bf",
-    "audio_prosody": "#38bdf8",
-    "linguistic": "#a78bfa",
+    "overall": "#201c30",
+    "micro_expression": "#e0483e",
+    "ocular_head": "#c97a00",
+    "rppg": "#138a5e",
+    "audio_prosody": "#1a73b8",
+    "linguistic": "#7c4dff",
+}
+
+_MODALITY_TONES: dict[str, str] = {
+    "micro_expression": "#ffe4d6",
+    "ocular_head": "#fff0c2",
+    "rppg": "#d8f3e5",
+    "audio_prosody": "#dcefff",
+    "linguistic": "#ece5ff",
 }
 
 _KIND_LABELS: dict[str, tuple[str, str]] = {
-    "neutral": ("中性问题", "#10b981"),
-    "critical": ("关键问题", "#f43f5e"),
-    "control": ("对照问题", "#f59e0b"),
+    "neutral": ("中性问题", "#1d7a4a"),
+    "critical": ("关键问题", "#d23a1c"),
+    "control": ("对照问题", "#b4690e"),
 }
 
 _CUE_COLORS: dict[str, str] = {
-    "filler": "#facc15",
-    "hedging": "#38bdf8",
-    "honesty_emphasis": "#f43f5e",
-    "negation": "#fb923c",
-    "first_person_singular": "#34d399",
+    "filler": "#eab308",
+    "hedging": "#1a73b8",
+    "honesty_emphasis": "#d23a1c",
+    "negation": "#e67700",
+    "first_person_singular": "#1d7a4a",
 }
 
 
@@ -43,10 +51,10 @@ def _fmt_time(sec: float) -> str:
 
 def _risk_color(level: str) -> str:
     if level == "elevated":
-        return "#f43f5e"
+        return "#d23a1c"
     if level == "moderate":
-        return "#f59e0b"
-    return "#10b981"
+        return "#b4690e"
+    return "#1d7a4a"
 
 
 def _render_timeline_svg(report: AnalysisReport) -> str:
@@ -78,27 +86,27 @@ def _render_timeline_svg(report: AnalysisReport) -> str:
             )
     parts.append('</defs>')
     parts.append(
-        f'<rect x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" rx="8" fill="#050811" stroke="#232c42"/>'
+        f'<rect x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" rx="12" fill="#fffcf7" stroke="#eee3d3"/>'
     )
 
     # Grid lines at 0, 20, 40, 65, 80, 100
     for val, dash, col in (
-        (20, "3,4", "#1b2438"),
-        (40, "5,4", "#b45309"),
-        (65, "5,4", "#e11d48"),
-        (80, "3,4", "#1b2438"),
+        (20, "3,4", "#e3d7c5"),
+        (40, "5,4", "#b4690e"),
+        (65, "5,4", "#d23a1c"),
+        (80, "3,4", "#e3d7c5"),
     ):
         yy = _y(val)
         parts.append(
             f'<line x1="{pad_l}" y1="{yy:.1f}" x2="{pad_l + plot_w}" y2="{yy:.1f}" '
-            f'stroke="{col}" stroke-width="1" stroke-dasharray="{dash}" opacity="0.72"/>'
+            f'stroke="{col}" stroke-width="1" stroke-dasharray="{dash}" opacity="0.68"/>'
         )
         parts.append(
-            f'<text x="{pad_l - 8}" y="{yy + 4:.1f}" text-anchor="end" fill="#94a3b8" font-size="11">{val}</text>'
+            f'<text x="{pad_l - 8}" y="{yy + 4:.1f}" text-anchor="end" fill="#6c6579" font-size="11">{val}</text>'
         )
 
-    parts.append(f'<text x="{pad_l - 8}" y="{_y(0) + 4:.1f}" text-anchor="end" fill="#94a3b8" font-size="11">0</text>')
-    parts.append(f'<text x="{pad_l - 8}" y="{_y(100) + 4:.1f}" text-anchor="end" fill="#94a3b8" font-size="11">100</text>')
+    parts.append(f'<text x="{pad_l - 8}" y="{_y(0) + 4:.1f}" text-anchor="end" fill="#6c6579" font-size="11">0</text>')
+    parts.append(f'<text x="{pad_l - 8}" y="{_y(100) + 4:.1f}" text-anchor="end" fill="#6c6579" font-size="11">100</text>')
 
     # Baseline highlight band (label stays inside plot area below top Q&A track)
     if report.baseline.start_sec is not None and report.baseline.end_sec is not None:
@@ -107,10 +115,10 @@ def _render_timeline_svg(report: AnalysisReport) -> str:
         if bx1 > bx0:
             parts.append(
                 f'<rect x="{bx0:.1f}" y="{pad_t}" width="{bx1 - bx0:.1f}" height="{plot_h}" '
-                f'fill="#10b981" opacity="0.13"/>'
+                f'fill="#1d7a4a" opacity="0.11"/>'
             )
             parts.append(
-                f'<text x="{bx0 + 6:.1f}" y="{pad_t + 16}" fill="#34d399" font-size="11">基线区间</text>'
+                f'<text x="{bx0 + 6:.1f}" y="{pad_t + 16}" fill="#1d7a4a" font-size="11" font-weight="600">基线区间</text>'
             )
 
     # Q&A marker top ribbons in dedicated track above plot area (y = 6..26) with clipPath
@@ -118,14 +126,14 @@ def _render_timeline_svg(report: AnalysisReport) -> str:
         mx0 = _x(m.start_sec)
         mx1 = _x(m.end_sec)
         if mx1 > mx0:
-            _, color = _KIND_LABELS.get(m.kind, ("问答", "#22d3ee"))
+            _, color = _KIND_LABELS.get(m.kind, ("问答", "#1a73b8"))
             parts.append(
-                f'<rect x="{mx0:.1f}" y="6" width="{max(4.0, mx1 - mx0):.1f}" height="20" rx="4" '
-                f'fill="{color}" opacity="0.24" stroke="{color}" stroke-width="1"/>'
+                f'<rect x="{mx0:.1f}" y="6" width="{max(4.0, mx1 - mx0):.1f}" height="20" rx="6" '
+                f'fill="{color}" opacity="0.18" stroke="{color}" stroke-width="1"/>'
             )
             parts.append(
                 f'<g clip-path="url(#qa-clip-{idx})">'
-                f'<text x="{mx0 + 6:.1f}" y="20" fill="#f1f5f9" font-size="10.5">{_esc(m.label[:18])}</text>'
+                f'<text x="{mx0 + 6:.1f}" y="20" fill="#201c30" font-size="10.5" font-weight="600">{_esc(m.label[:18])}</text>'
                 f'</g>'
             )
 
@@ -136,7 +144,7 @@ def _render_timeline_svg(report: AnalysisReport) -> str:
         if ax1 > ax0:
             parts.append(
                 f'<rect x="{ax0:.1f}" y="{pad_t}" width="{ax1 - ax0:.1f}" height="{plot_h}" '
-                f'fill="#ef4444" opacity="0.14"/>'
+                f'fill="#d23a1c" opacity="0.10"/>'
             )
 
     def _polyline(series: Iterable[tuple[float, float]], stroke: str, width_px: float, opacity: float) -> str:
@@ -175,10 +183,10 @@ def _render_timeline_svg(report: AnalysisReport) -> str:
         t_val = dur * k / float(tick_count)
         xx = _x(t_val)
         parts.append(
-            f'<line x1="{xx:.1f}" y1="{pad_t + plot_h}" x2="{xx:.1f}" y2="{pad_t + plot_h + 5}" stroke="#475569"/>'
+            f'<line x1="{xx:.1f}" y1="{pad_t + plot_h}" x2="{xx:.1f}" y2="{pad_t + plot_h + 5}" stroke="#dfd1bd"/>'
         )
         parts.append(
-            f'<text x="{xx:.1f}" y="{pad_t + plot_h + 20}" text-anchor="middle" fill="#94a3b8" font-size="11">{t_val:.0f}s</text>'
+            f'<text x="{xx:.1f}" y="{pad_t + plot_h + 20}" text-anchor="middle" fill="#6c6579" font-size="11">{t_val:.0f}s</text>'
         )
 
     parts.append("</svg>")
@@ -208,7 +216,7 @@ def _render_highlighted_transcript_segment(seg: TranscriptSegment) -> str:
 
 
 def render_html_report(report: AnalysisReport) -> str:
-    """Generate a fully self-contained offline dark-theme HTML report with embedded SVG timeline."""
+    """Generate a fully self-contained offline warm-cream HTML report with embedded SVG timeline."""
     r_color = _risk_color(report.risk_level)
     svg_chart = _render_timeline_svg(report)
 
@@ -223,8 +231,9 @@ def render_html_report(report: AnalysisReport) -> str:
         if m is None:
             continue
         col = _MODALITY_COLORS[mod]
+        tone = _MODALITY_TONES.get(mod, "#f7efe3")
         status_badge = (
-            f'<span class="pill" style="background:{col}22;color:{col}">权重 {m.weight * 100:.0f}%</span>'
+            f'<span class="pill" style="background:rgba(255,255,255,0.82);color:{col}">权重 {m.weight * 100:.0f}%</span>'
             if m.available
             else '<span class="pill pill-muted">已自动降级</span>'
         )
@@ -244,7 +253,7 @@ def render_html_report(report: AnalysisReport) -> str:
         note_html = f'<p class="muted small">{_esc(m.note)}</p>' if m.note else ""
         modality_cards.append(
             f"""
-            <div class="mod-card">
+            <div class="mod-card" style="background:linear-gradient(135deg,rgba(255,255,255,0.62),transparent 48%),{tone}">
               <div class="mod-head">
                 <span class="dot" style="background:{col}"></span>
                 <h4>{_esc(m.name)}</h4>
@@ -370,84 +379,84 @@ def render_html_report(report: AnalysisReport) -> str:
 <title>Veritas Cam 多模态分析报告 - {_esc(report.title)}</title>
 <style>
   :root {{
-    --bg: #07090f; --panel: #10141f; --panel2: #151b29; --border: rgba(255, 255, 255, 0.085);
-    --fg: #f3f6fc; --muted: #8b9bb4; --accent: #4f6ef7;
+    --bg: #fff9f1; --panel: #ffffff; --panel2: #f7efe3; --border: #eee3d3;
+    --fg: #201c30; --muted: #6c6579; --accent: #d23a1c;
   }}
   * {{ box-sizing: border-box; }}
   body {{
     margin: 0; padding: 28px 20px 60px; background-color: var(--bg);
-    background-image:
-      radial-gradient(ellipse 65% 36% at 22% -8%, rgba(79, 110, 247, 0.11), transparent 65%),
-      radial-gradient(ellipse 55% 32% at 84% -6%, rgba(34, 211, 238, 0.07), transparent 60%);
     color: var(--fg);
-    font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif; line-height: 1.6;
+    font-family: "Geist Variable", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif; line-height: 1.6;
   }}
+  h1, h2 {{ text-wrap: balance; }}
   .num {{ font-variant-numeric: tabular-nums; }}
   .container {{ max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }}
   header.hero {{
     background: var(--panel);
     border: 1px solid var(--border);
-    border-top: 2px solid var(--accent);
-    border-radius: 10px; padding: 22px 26px; display: flex; justify-content: space-between;
+    border-top: 4px solid var(--accent);
+    border-radius: 22px; padding: 22px 26px; display: flex; justify-content: space-between;
     align-items: center; flex-wrap: wrap; gap: 16px;
+    box-shadow: 0 18px 40px -28px rgba(32, 28, 48, 0.24);
   }}
-  h1 {{ margin: 0 0 6px; font-size: 22px; }}
-  h2 {{ margin: 0 0 12px; font-size: 17px; color: #f8fafc; }}
-  h3, h4 {{ margin: 0; font-size: 15px; }}
+  h1 {{ margin: 0 0 6px; font-size: 22px; font-weight: 850; letter-spacing: -0.02em; }}
+  h2 {{ margin: 0 0 12px; font-size: 17px; font-weight: 800; color: var(--fg); }}
+  h3, h4 {{ margin: 0; font-size: 15px; font-weight: 700; }}
   .meta-row {{ display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--muted); }}
   .score-box {{ text-align: right; min-width: 210px; }}
-  .big-score {{ font-size: 46px; font-weight: 700; line-height: 1.05; color: {r_color}; font-variant-numeric: tabular-nums; }}
+  .big-score {{ font-size: 46px; font-weight: 900; line-height: 1.05; color: {r_color}; font-variant-numeric: tabular-nums; }}
   .card {{
-    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+    background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 18px 22px;
+    box-shadow: 0 18px 40px -28px rgba(32, 28, 48, 0.2);
   }}
   .disclaimer {{
-    background: var(--panel); border-left: 3px solid var(--accent); font-size: 13px; color: #cbd5e1;
+    background: #edf7f1; border: 1px solid #bfe5ce; font-size: 13px; color: #3c364f; font-weight: 600;
   }}
-  .warn-card {{ border-color: #92400e; background: #1c1917; }}
-  .warn-card ul {{ margin: 8px 0 0; padding-left: 20px; color: #fcd34d; font-size: 13px; }}
+  .warn-card {{ border-color: #efd39e; background: #fbf4e8; }}
+  .warn-card ul {{ margin: 8px 0 0; padding-left: 20px; color: #966018; font-size: 13px; }}
   .pill {{
-    display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
   }}
-  .pill-muted {{ background: #1f2634; color: #94a3b8; }}
-  .pill-warn {{ background: #78350f; color: #fde68a; margin-left: 6px; }}
+  .pill-muted {{ background: #f7efe3; color: #6c6579; }}
+  .pill-warn {{ background: #fbf4e8; color: #b4690e; margin-left: 6px; }}
   .mod-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }}
   .mod-card {{
-    background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    background: var(--panel2); border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 18px; padding: 14px;
+    box-shadow: 0 14px 28px -24px rgba(32, 28, 48, 0.35);
   }}
   .mod-head {{ display: flex; align-items: center; gap: 8px; justify-content: space-between; margin-bottom: 8px; }}
   .mod-head h4 {{ flex: 1; font-size: 14px; }}
   .dot {{ width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }}
   .mod-score-row {{ display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }}
-  .mod-score {{ font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }}
-  .bar {{ height: 6px; background: #0d1017; border-radius: 4px; overflow: hidden; margin-bottom: 10px; }}
-  .bar-fill {{ height: 100%; }}
+  .mod-score {{ font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }}
+  .bar {{ height: 6px; background: rgba(255, 255, 255, 0.72); border-radius: 999px; overflow: hidden; margin-bottom: 10px; }}
+  .bar-fill {{ height: 100%; border-radius: 999px; }}
   .kv-grid {{ display: grid; grid-template-columns: 1fr; gap: 4px; font-size: 12px; }}
-  .kv {{ display: flex; justify-content: space-between; color: var(--muted); }}
+  .kv {{ display: flex; justify-content: space-between; color: #4a435d; }}
   .kv strong {{ color: var(--fg); }}
   .timeline-svg {{ width: 100%; height: auto; display: block; }}
   .legend {{ display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; font-size: 12px; color: var(--muted); }}
-  .legend-item {{ display: inline-flex; align-items: center; gap: 6px; }}
-  .legend-item i {{ width: 12px; height: 3px; display: inline-block; border-radius: 2px; }}
-  .table-wrap {{ overflow-x: auto; }}
+  .legend-item {{ display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }}
+  .legend-item i {{ width: 12px; height: 3.5px; display: inline-block; border-radius: 2px; }}
+  .table-wrap {{ overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }}
   table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
-  th, td {{ padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }}
-  th {{ color: var(--muted); font-weight: 600; background: #0d1017; }}
-  .delta-up {{ color: #fb7185; font-weight: 700; font-variant-numeric: tabular-nums; }}
-  .delta-flat {{ color: #34d399; font-weight: 600; font-variant-numeric: tabular-nums; }}
-  .excerpt {{ max-width: 240px; color: #cbd5e1; }}
+  th, td {{ padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }}
+  th {{ color: var(--muted); font-weight: 700; background: #f7efe3; }}
+  .delta-up {{ color: #d23a1c; font-weight: 700; font-variant-numeric: tabular-nums; }}
+  .delta-flat {{ color: #1d7a4a; font-weight: 700; font-variant-numeric: tabular-nums; }}
+  .excerpt {{ max-width: 240px; color: #3c364f; }}
   .event-card {{
-    background: var(--panel2); border: 1px solid var(--border); border-left-width: 4px;
-    border-radius: 8px; padding: 12px 14px; margin-bottom: 10px;
+    background: #fcf6ed; border: 1px solid var(--border); border-left-width: 4px;
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
   }}
   .event-head {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }}
-  .event-card ul {{ margin: 6px 0; padding-left: 18px; font-size: 13px; color: #cbd5e1; }}
-  .quote {{ margin: 6px 0 0; font-size: 13px; color: #93c5fd; }}
+  .event-card ul {{ margin: 6px 0; padding-left: 18px; font-size: 13px; color: #3c364f; }}
+  .quote {{ margin: 6px 0 0; font-size: 13px; color: #d23a1c; font-weight: 600; }}
   .seg-row {{ padding: 10px 0; border-bottom: 1px solid var(--border); }}
   .seg-meta {{ font-size: 12px; color: var(--muted); margin-bottom: 4px; }}
   .mono {{ font-family: Consolas, monospace; }}
   mark.cue {{
-    color: #f8fafc; padding: 1px 4px; border-radius: 4px; border-bottom: 2px solid;
+    color: #201c30; padding: 1px 5px; border-radius: 4px; border-bottom: 2px solid;
   }}
   .muted {{ color: var(--muted); }}
   .small {{ font-size: 12px; }}
@@ -499,11 +508,11 @@ def render_html_report(report: AnalysisReport) -> str:
   <section class="card">
     <h2>带欺骗语言学标签高亮的完整转写</h2>
     <div class="legend">
-      <span class="legend-item"><i style="background:#f43f5e"></i>刻意强调诚实</span>
-      <span class="legend-item"><i style="background:#38bdf8"></i>模糊回避疏离</span>
-      <span class="legend-item"><i style="background:#facc15"></i>认知填充迟疑</span>
-      <span class="legend-item"><i style="background:#fb923c"></i>否定防御</span>
-      <span class="legend-item"><i style="background:#34d399"></i>第一人称单数</span>
+      <span class="legend-item"><i style="background:#d23a1c"></i>刻意强调诚实</span>
+      <span class="legend-item"><i style="background:#1a73b8"></i>模糊回避疏离</span>
+      <span class="legend-item"><i style="background:#eab308"></i>认知填充迟疑</span>
+      <span class="legend-item"><i style="background:#e67700"></i>否定防御</span>
+      <span class="legend-item"><i style="background:#1d7a4a"></i>第一人称单数</span>
     </div>
     {"".join(transcript_html)}
   </section>
